@@ -660,6 +660,16 @@ document.addEventListener('change',ev=>{const t=ev.target;const s=t.dataset.s;if
  else if(s==='cars'){const a=t.value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,2);if(a.length){S.cfg.cars=a;persist()}}else if(s==='taxalloc'){S.cfg.taxAlloc=t.value;commit()}else if(s==='sim'){const y=t.dataset.y,k=t.dataset.k,f=t.dataset.sf;S.simTax=S.simTax||{};const O=((S.simTax[y]=S.simTax[y]||{})[k]=S.simTax[y][k]||{});if(String(t.value).trim()==='')delete O[f];else O[f]=Math.max(0,N(t.value));commit()}else if(s==='groups'){S.cfg.groups=t.value;persist()}else if(s==='v17map'){ui.imp.map[t.dataset.i]=t.value}else if(s==='ocr'&&t.files&&t.files.length){runOcr([...t.files]);t.value=''}
  else if(s==='file'&&t.files&&t.files[0]){const rd=new FileReader();rd.onload=()=>{const text=String(rd.result||'');ui.imp={kind:'',mode:'merge'};if(text.trim().startsWith('{')){try{const D=JSON.parse(text);if(isV17(D)){ui.imp.kind='v17';ui.imp.data=D;ui.imp.map={0:'w',1:'h'}}else if(D.app!=='FL'||!D.data||!Array.isArray(D.data.tx)||!Array.isArray(D.data.accts))ui.imp.err='이 앱의 백업 파일이 아닙니다.';else{ui.imp.kind='json';ui.imp.data=D;ui.imp.data.data=migrate(D.data)}}catch(e){ui.imp.err='파일을 읽을 수 없습니다.'}}else{ui.imp.kind='csv';ui.imp.res=fromCSV(S,text);if(!ui.imp.res.ok.length&&ui.imp.res.errors.length&&ui.imp.res.total===0)ui.imp.err=ui.imp.res.errors[0]}impDraw();t.value=''};rd.readAsText(t.files[0])}});
 try{window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(S.cfg.theme==='auto')render()})}catch(e){}
+/* 뒤로가기: 앱이 꺼지지 않게 시트 → 하위 화면 → 홈 순서로 한 단계씩 돌아감 */
+let exitArm=0;
+function navBack(){const sh=$('#sheet');if(sh&&sh.classList.contains('on')){closeSheet();return true}
+ if(ui.tab==='mng'&&ui.sub){ui.sub=null;render();return true}
+ if(ui.tab!=='home'){ui.tab='home';ui.sub=null;render();$('#view').scrollTop=0;return true}
+ return false}
+try{history.replaceState({fl:0},'');history.pushState({fl:1},'');
+window.addEventListener('popstate',()=>{if(navBack()){history.pushState({fl:1},'');return}
+ if(Date.now()<exitArm){history.back();return}
+ exitArm=Date.now()+2000;toast('한 번 더 누르면 앱이 종료됩니다');history.pushState({fl:1},'')})}catch(e){}
 boot();try{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
 </script>
 </body>

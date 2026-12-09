@@ -13,9 +13,10 @@
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--out);color:var(--tx);font:13px/1.45 -apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif}
-#app{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:var(--bg)}
-#view{flex:1;overflow:auto;padding:max(14px,env(safe-area-inset-top)) 20px 28px}
-#tabs{display:flex;border-top:.5px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+html,body{overscroll-behavior:none;overflow:hidden;position:fixed;inset:0;width:100%}
+#app{max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column;background:var(--bg)}
+#view{flex:1;min-height:0;overflow:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch;padding:max(14px,env(safe-area-inset-top)) 20px 28px}
+#tabs{flex:none;position:relative;z-index:5;background:var(--bg);display:flex;border-top:.5px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
 #tabs button{flex:1;height:50px;border:0;border-right:.5px solid var(--ln);background:none;color:var(--tx2);font:inherit;position:relative;cursor:pointer}
 #tabs button:last-child{border-right:0}
 #tabs button.on{color:var(--tx);font-weight:700}
@@ -323,7 +324,7 @@ let S=newState(),ready=false,pt=null;
 const IDB={db:null,async open(){if(this.db)return this.db;this.db=await new Promise((ok,no)=>{try{const r=indexedDB.open('FL',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(new Error('blocked'))}catch(e){no(e)}});return this.db},
 async get(k){const db=await this.open();return new Promise((ok,no)=>{const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})},
 async set(k,v){const db=await this.open();return new Promise((ok,no)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})}};
-const ui={tab:'home',sub:null,open:{},sp:{},f:null,ttab:'basic',rows:null,form:null,imp:null,close:null,kwq:'',psub:'sched',wf:'all',gx:{},ty:null,store:''};
+const ui={tab:'home',sub:null,open:{},sp:{},f:null,ttab:'basic',rows:null,form:null,imp:null,close:null,kwq:'',psub:'split',wf:'all',gx:{},ty:null,store:''};
 const cmo=()=>ym(todayStr());
 const catName=id=>(S.cats.find(c=>c.id===id)||{name:'미분류'}).name;
 const acctName=id=>(S.accts.find(a=>a.id===id)||{name:'—'}).name;
